@@ -1,0 +1,14 @@
+<svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
+  <!-- Clean modern conversion emblem for Formatly -->
+  <rect x="116" y="116" width="124" height="156" rx="22" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="142" y="150" width="72" height="14" rx="7" fill="#4F46E5"/>
+  <rect x="142" y="178" width="52" height="14" rx="7" fill="#818CF8"/>
+  <circle cx="164" cy="226" r="18" fill="#16A34A"/>
+
+  <rect x="216" y="184" width="124" height="156" rx="22" fill="#E0E7FF"/>
+  <path d="M250 264 L276 238 L302 264 M276 238 L276 300" stroke="#4F46E5" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Circular conversion arrows -->
+  <path d="M272 132 A96 96 0 0 1 344 196" stroke="#34D399" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <path d="M332 172 L346 198 L318 196" stroke="#34D399" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+	<!--
+		GOOGLE PLAY STORE UYUMLU MEDYA İZİNLERİ:
+		- Android 13+ (API 33+): Yalnızca kapsamlı medya okuma izinleri (Görsel, Ses, Video).
+		- Android 12 ve altı (API <= 32): maxSdkVersion="32" ile READ_EXTERNAL_STORAGE.
+		- MANAGE_EXTERNAL_STORAGE (Tüm Dosyalara Erişim) BİLİNÇLİ OLARAK KULLANILMAZ.
+		- Kaydetme ve klasör seçimi modern Storage Access Framework (SAF) ile yapılır.
+	-->
+	<uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+	<uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+	<uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+	<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+	<!-- Açılışta reklam ön yüklemesi (preload) ve banner için standart ağ izinleri -->
+	<uses-permission android:name="android.permission.INTERNET" />
+	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+	<application
+		android:allowBackup="true"
+		android:icon="@mipmap/appicon"
+		android:roundIcon="@mipmap/appicon_round"
+		android:supportsRtl="true"
+		android:largeHeap="false">
+	</application>
+</manifest>

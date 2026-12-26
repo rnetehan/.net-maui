@@ -1,0 +1,723 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:models="clr-namespace:AkilliDosyaDonusturucu.Core.Models"
+             xmlns:vm="clr-namespace:AkilliDosyaDonusturucu.ViewModels"
+             x:Class="AkilliDosyaDonusturucu.MainPage"
+             x:Name="RootPage"
+             x:DataType="vm:MainViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#0F172A}">
+
+    <Grid>
+        <!-- ANA UYGULAMA EKRANI -->
+        <Grid RowDefinitions="*,Auto" Padding="18,22,18,12" RowSpacing="10">
+            <ScrollView Grid.Row="0" VerticalScrollBarVisibility="Never">
+                <VerticalStackLayout Spacing="16">
+
+                    <!-- Üst Başlık + Sağ Üst Ayarlar Simgesi -->
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                        <VerticalStackLayout Grid.Column="0" Spacing="2">
+                            <Label Text="Formatly"
+                                   FontSize="25"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                            <Label Text="{Binding StatusMessage}"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                        </VerticalStackLayout>
+
+                        <Button Grid.Column="1"
+                                Text="{Binding Loc[Clear]}"
+                                Command="{Binding ClearFilesCommand}"
+                                IsVisible="{Binding HasFiles}"
+                                BackgroundColor="Transparent"
+                                TextColor="#EF4444"
+                                FontSize="13"
+                                FontAttributes="Bold"
+                                VerticalOptions="Start"
+                                Padding="8,6" />
+
+                        <Button Grid.Column="2"
+                                Text="⚙"
+                                Command="{Binding OpenSettingsCommand}"
+                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                                TextColor="{AppThemeBinding Light=#334155, Dark=#E2E8F0}"
+                                FontSize="18"
+                                CornerRadius="12"
+                                WidthRequest="42"
+                                HeightRequest="42"
+                                Padding="0"
+                                VerticalOptions="Start" />
+                    </Grid>
+
+                    <!-- Yükleme Kartı: Dosya Seç + Klasör Seç -->
+                    <Border StrokeShape="RoundRectangle 20"
+                            Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                            StrokeThickness="1"
+                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                            Padding="18">
+                        <VerticalStackLayout Spacing="14">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Loc[UploadTitle]}"
+                                       FontSize="16"
+                                       FontAttributes="Bold"
+                                       TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                <Label Text="{Binding Loc[UploadSubtitle]}"
+                                       FontSize="12"
+                                       TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
+                            </VerticalStackLayout>
+
+                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                                <Button Grid.Column="0"
+                                        Text="{Binding Loc[PickFile]}"
+                                        Command="{Binding PickFilesCommand}"
+                                        BackgroundColor="#4F46E5"
+                                        TextColor="White"
+                                        FontAttributes="Bold"
+                                        CornerRadius="14"
+                                        HeightRequest="48" />
+                                <Button Grid.Column="1"
+                                        Text="{Binding Loc[PickFolder]}"
+                                        Command="{Binding PickFolderCommand}"
+                                        BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#312E81}"
+                                        TextColor="{AppThemeBinding Light=#4338CA, Dark=#E0E7FF}"
+                                        FontAttributes="Bold"
+                                        CornerRadius="14"
+                                        HeightRequest="48" />
+                            </Grid>
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <!-- HER DOSYA TÜRÜ (GÖRSEL / SES / VİDEO) İÇİN AYRI PANEL + KENDİ HEDEF FORMATI -->
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding FileGroups}"
+                                         IsVisible="{Binding HasFiles}"
+                                         Spacing="14">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="models:CategoryConversionGroup">
+                                <Border StrokeShape="RoundRectangle 20"
+                                        Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                        StrokeThickness="1"
+                                        BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                                        Padding="16">
+                                    <VerticalStackLayout Spacing="12">
+                                        <!-- Panel Başlığı -->
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <Label Text="{Binding Title}"
+                                                   FontAttributes="Bold"
+                                                   FontSize="16"
+                                                   TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                            <Border Grid.Column="1"
+                                                    StrokeShape="RoundRectangle 10"
+                                                    StrokeThickness="0"
+                                                    BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#312E81}"
+                                                    Padding="8,3">
+                                                <Label Text="{Binding FileCount}"
+                                                       FontSize="12"
+                                                       FontAttributes="Bold"
+                                                       TextColor="{AppThemeBinding Light=#4338CA, Dark=#C7D2FE}" />
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Bu Kategorideki Dosyalar (Solda Küçük Kare Önizleme, Sağda Çarpı Sil) -->
+                                        <CollectionView ItemsSource="{Binding Files}"
+                                                        MaximumHeightRequest="190">
+                                            <CollectionView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:DetectedFile">
+                                                    <Border StrokeShape="RoundRectangle 12"
+                                                            Stroke="{AppThemeBinding Light=#F1F5F9, Dark=#334155}"
+                                                            BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+                                                            Padding="8"
+                                                            Margin="0,4">
+                                                        <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="10">
+                                                            <Border Grid.Column="0"
+                                                                    StrokeShape="RoundRectangle 8"
+                                                                    StrokeThickness="0"
+                                                                    BackgroundColor="{AppThemeBinding Light=#E0E7FF, Dark=#312E81}"
+                                                                    WidthRequest="44"
+                                                                    HeightRequest="44">
+                                                                <Grid>
+                                                                    <Image Source="{Binding ThumbnailPath}"
+                                                                           IsVisible="{Binding IsImage}"
+                                                                           Aspect="AspectFill"
+                                                                           WidthRequest="44"
+                                                                           HeightRequest="44" />
+                                                                    <Label Text="{Binding CategoryShortBadge}"
+                                                                           IsVisible="{Binding IsNotImage}"
+                                                                           FontSize="11"
+                                                                           FontAttributes="Bold"
+                                                                           TextColor="{AppThemeBinding Light=#4338CA, Dark=#E0E7FF}"
+                                                                           HorizontalOptions="Center"
+                                                                           VerticalOptions="Center" />
+                                                                </Grid>
+                                                            </Border>
+
+                                                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="2">
+                                                                <Label Text="{Binding OriginalFileName}"
+                                                                       FontAttributes="Bold"
+                                                                       FontSize="13"
+                                                                       TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                                                                       LineBreakMode="TailTruncation" />
+                                                                <Label Text="{Binding FormattedSize}"
+                                                                       FontSize="11"
+                                                                       TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
+                                                            </VerticalStackLayout>
+
+                                                            <Button Grid.Column="2"
+                                                                    Text="✕"
+                                                                    FontSize="14"
+                                                                    FontAttributes="Bold"
+                                                                    TextColor="#EF4444"
+                                                                    BackgroundColor="Transparent"
+                                                                    WidthRequest="36"
+                                                                    HeightRequest="36"
+                                                                    Padding="0"
+                                                                    VerticalOptions="Center"
+                                                                    x:DataType="{x:Null}"
+                                                                    Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.RemoveFileCommand}"
+                                                                    CommandParameter="{Binding .}" />
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </CollectionView.ItemTemplate>
+                                        </CollectionView>
+
+                                        <!-- Bu Kategorinin Kendi Hedef Format Seçicisi -->
+                                        <Label x:DataType="{x:Null}"
+                                               Text="{Binding Source={x:Reference RootPage}, Path=BindingContext.Loc[TargetFormat]}"
+                                               FontAttributes="Bold"
+                                               FontSize="13"
+                                               TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}" />
+
+                                        <CollectionView ItemsSource="{Binding CompatibleFormats}"
+                                                        SelectionMode="Single"
+                                                        SelectedItem="{Binding SelectedTargetFormat}"
+                                                        ItemsLayout="HorizontalList"
+                                                        HeightRequest="68">
+                                            <CollectionView.ItemTemplate>
+                                                <DataTemplate x:DataType="models:FormatDescriptor">
+                                                    <Border StrokeShape="RoundRectangle 12"
+                                                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#475569}"
+                                                            StrokeThickness="1.5"
+                                                            BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+                                                            Padding="16,8"
+                                                            Margin="0,0,8,0">
+                                                        <VisualStateManager.VisualStateGroups>
+                                                            <VisualStateGroup Name="CommonStates">
+                                                                <VisualState Name="Normal" />
+                                                                <VisualState Name="Selected">
+                                                                    <VisualState.Setters>
+                                                                        <Setter Property="BackgroundColor" Value="#4F46E5" />
+                                                                        <Setter Property="Stroke" Value="#4F46E5" />
+                                                                    </VisualState.Setters>
+                                                                </VisualState>
+                                                            </VisualStateGroup>
+                                                        </VisualStateManager.VisualStateGroups>
+                                                        <VerticalStackLayout VerticalOptions="Center" Spacing="2">
+                                                            <Label Text="{Binding DisplayName}"
+                                                                   FontAttributes="Bold"
+                                                                   FontSize="14"
+                                                                   HorizontalTextAlignment="Center" />
+                                                            <Label Text="{Binding BadgeText}"
+                                                                   FontSize="10"
+                                                                   Opacity="0.8"
+                                                                   HorizontalTextAlignment="Center" />
+                                                        </VerticalStackLayout>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </CollectionView.ItemTemplate>
+                                        </CollectionView>
+
+                                        <Label x:DataType="{x:Null}"
+                                               Text="{Binding Source={x:Reference RootPage}, Path=BindingContext.Loc[AudioMp3Note]}"
+                                               FontSize="11"
+                                               TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                                               IsVisible="{Binding IsAudioCategory}" />
+                                    </VerticalStackLayout>
+                                </Border>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+
+                    <!-- Dönüştür / İlerleme -->
+                    <VerticalStackLayout IsVisible="{Binding HasFiles}" Spacing="10">
+                        <Button Text="{Binding Loc[StartConvert]}"
+                                Command="{Binding StartConversionCommand}"
+                                IsVisible="{Binding IsConverting, Converter={StaticResource InvertedBoolConverter}}"
+                                BackgroundColor="#16A34A"
+                                TextColor="White"
+                                FontAttributes="Bold"
+                                FontSize="16"
+                                CornerRadius="16"
+                                HeightRequest="54" />
+
+                        <Border IsVisible="{Binding IsConverting}"
+                                StrokeShape="RoundRectangle 16"
+                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                                Padding="16">
+                            <VerticalStackLayout Spacing="10">
+                                <ProgressBar Progress="{Binding OverallProgress}" ProgressColor="#4F46E5" />
+                                <Button Text="{Binding Loc[CancelConvert]}"
+                                        Command="{Binding CancelConversionCommand}"
+                                        BackgroundColor="#EF4444"
+                                        TextColor="White"
+                                        CornerRadius="12" />
+                            </VerticalStackLayout>
+                        </Border>
+                    </VerticalStackLayout>
+
+                    <!-- Dönüşüm Sonuçları + Tümünü Kaydet -->
+                    <VerticalStackLayout IsVisible="{Binding HasResults}" Spacing="10">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                            <Label Grid.Column="0"
+                                   Text="{Binding Loc[ResultsTitle]}"
+                                   FontAttributes="Bold"
+                                   FontSize="16"
+                                   VerticalOptions="Center"
+                                   TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                            <Button Grid.Column="1"
+                                    Text="{Binding Loc[SaveAll]}"
+                                    Command="{Binding SaveAllResultsCommand}"
+                                    IsVisible="{Binding HasSuccessfulResults}"
+                                    BackgroundColor="#16A34A"
+                                    TextColor="White"
+                                    FontAttributes="Bold"
+                                    FontSize="13"
+                                    CornerRadius="12"
+                                    Padding="14,6" />
+                        </Grid>
+
+                        <CollectionView ItemsSource="{Binding CompletedResults}">
+                            <CollectionView.ItemTemplate>
+                                <DataTemplate x:DataType="models:ConversionResult">
+                                    <Border StrokeShape="RoundRectangle 18"
+                                            Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                            StrokeThickness="1"
+                                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                                            Padding="14"
+                                            Margin="0,5">
+                                        <VerticalStackLayout Spacing="8">
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Success}">
+                                                <Label Grid.Column="0"
+                                                       Text="{Binding OutputFileName}"
+                                                       FontAttributes="Bold"
+                                                       FontSize="14"
+                                                       TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                                                       VerticalOptions="Center"
+                                                       LineBreakMode="TailTruncation" />
+                                                <Border Grid.Column="1"
+                                                        IsVisible="{Binding HasSizeBadge}"
+                                                        StrokeShape="RoundRectangle 12"
+                                                        StrokeThickness="0"
+                                                        BackgroundColor="#16A34A"
+                                                        Padding="10,4">
+                                                    <Label Text="{Binding SavingsBadgeText}"
+                                                           TextColor="White"
+                                                           FontSize="12"
+                                                           FontAttributes="Bold" />
+                                                </Border>
+                                            </Grid>
+
+                                            <Label Text="{Binding SizeComparisonText}"
+                                                   FontSize="13"
+                                                   TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}"
+                                                   IsVisible="{Binding Success}" />
+
+                                            <Label Text="{Binding ErrorMessage}"
+                                                   TextColor="#EF4444"
+                                                   FontSize="13"
+                                                   IsVisible="{Binding Success, Converter={StaticResource InvertedBoolConverter}}" />
+
+                                            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" IsVisible="{Binding Success}">
+                                                <Button Grid.Column="0"
+                                                        x:DataType="{x:Null}"
+                                                        Text="{Binding Source={x:Reference RootPage}, Path=BindingContext.Loc[Save]}"
+                                                        BackgroundColor="#4F46E5"
+                                                        TextColor="White"
+                                                        FontAttributes="Bold"
+                                                        CornerRadius="12"
+                                                        HeightRequest="42"
+                                                        Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.SaveResultCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                                <Button Grid.Column="1"
+                                                        x:DataType="{x:Null}"
+                                                        Text="{Binding Source={x:Reference RootPage}, Path=BindingContext.Loc[Share]}"
+                                                        BackgroundColor="{AppThemeBinding Light=#EEF2FF, Dark=#312E81}"
+                                                        TextColor="{AppThemeBinding Light=#4338CA, Dark=#E0E7FF}"
+                                                        FontAttributes="Bold"
+                                                        CornerRadius="12"
+                                                        HeightRequest="42"
+                                                        Command="{Binding Source={x:Reference RootPage}, Path=BindingContext.ShareResultCommand}"
+                                                        CommandParameter="{Binding .}" />
+                                            </Grid>
+                                        </VerticalStackLayout>
+                                    </Border>
+                                </DataTemplate>
+                            </CollectionView.ItemTemplate>
+                        </CollectionView>
+                    </VerticalStackLayout>
+
+                </VerticalStackLayout>
+            </ScrollView>
+
+            <!-- Ana Menü En Altta Sabit Şerit Banner Reklam Barı (320x50) -->
+            <Border Grid.Row="1"
+                    IsVisible="{Binding ShowMainBannerAd}"
+                    StrokeShape="RoundRectangle 12"
+                    Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#475569}"
+                    StrokeThickness="1"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                    HeightRequest="54"
+                    Padding="10,4">
+                <Label Text="{Binding Loc[SettingsBannerAdLabel]}"
+                       FontSize="12"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                       HorizontalOptions="Center"
+                       VerticalOptions="Center" />
+            </Border>
+        </Grid>
+
+        <!-- AYARLAR MENÜSÜ OVERLAY (DİL, SÜRÜM, İLETİŞİM MAİLİ + ALT ŞERİT REKLAM) -->
+        <Grid IsVisible="{Binding ShowSettingsModal}"
+              BackgroundColor="#88000000"
+              Padding="20">
+            <Border StrokeShape="RoundRectangle 24"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                    Padding="20"
+                    VerticalOptions="Center"
+                    MaximumHeightRequest="660">
+                <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="12">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <Label Text="{Binding Loc[SettingsTitle]}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}"
+                               VerticalOptions="Center" />
+                        <Button Grid.Column="1"
+                                Text="✕"
+                                Command="{Binding CloseSettingsCommand}"
+                                BackgroundColor="Transparent"
+                                TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                                FontSize="18"
+                                WidthRequest="36"
+                                HeightRequest="36"
+                                Padding="0" />
+                    </Grid>
+
+                    <ScrollView Grid.Row="1">
+                        <VerticalStackLayout Spacing="16">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="{Binding Loc[LanguageLabel]}"
+                                       FontAttributes="Bold"
+                                       FontSize="14"
+                                       TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                <CollectionView ItemsSource="{Binding SupportedLanguages}"
+                                                SelectionMode="Single"
+                                                SelectedItem="{Binding SelectedLanguage}"
+                                                MaximumHeightRequest="240">
+                                    <CollectionView.ItemTemplate>
+                                        <DataTemplate x:DataType="models:LanguageOption">
+                                            <Border StrokeShape="RoundRectangle 12"
+                                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+                                                    Padding="12,10"
+                                                    Margin="0,3">
+                                                <VisualStateManager.VisualStateGroups>
+                                                    <VisualStateGroup Name="CommonStates">
+                                                        <VisualState Name="Normal" />
+                                                        <VisualState Name="Selected">
+                                                            <VisualState.Setters>
+                                                                <Setter Property="BackgroundColor" Value="#4F46E5" />
+                                                                <Setter Property="Stroke" Value="#4F46E5" />
+                                                            </VisualState.Setters>
+                                                        </VisualState>
+                                                    </VisualStateGroup>
+                                                </VisualStateManager.VisualStateGroups>
+                                                <Label Text="{Binding DisplayLabel}" FontSize="14" FontAttributes="Bold" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </CollectionView.ItemTemplate>
+                                </CollectionView>
+                            </VerticalStackLayout>
+
+                            <Border StrokeShape="RoundRectangle 14"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+                                    Padding="14">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <Label Text="{Binding Loc[AppVersionLabel]}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                    <Label Grid.Column="1"
+                                           Text="{Binding AppVersionText}"
+                                           FontSize="13"
+                                           TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
+                                </Grid>
+                            </Border>
+
+                            <Border StrokeShape="RoundRectangle 14"
+                                    Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                    BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+                                    Padding="14">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding SendSupportEmailCommand}" />
+                                </Border.GestureRecognizers>
+                                <VerticalStackLayout Spacing="4">
+                                    <Label Text="{Binding Loc[ContactLabel]}"
+                                           FontSize="14"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                                    <Label Text="{Binding SupportEmail}"
+                                           FontSize="13"
+                                           TextColor="#4F46E5"
+                                           TextDecorations="Underline" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </VerticalStackLayout>
+                    </ScrollView>
+
+                    <Button Grid.Row="2"
+                            Text="{Binding Loc[Close]}"
+                            Command="{Binding CloseSettingsCommand}"
+                            BackgroundColor="#4F46E5"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="14"
+                            HeightRequest="46" />
+
+                    <!-- Ayarlar Menüsü En Altta Şerit Banner Reklam Alanı (320x50) -->
+                    <Border Grid.Row="3"
+                            IsVisible="{Binding ShowSettingsBannerAd}"
+                            StrokeShape="RoundRectangle 10"
+                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#475569}"
+                            StrokeThickness="1"
+                            BackgroundColor="{AppThemeBinding Light=#F1F5F9, Dark=#0F172A}"
+                            HeightRequest="52"
+                            Padding="10,4">
+                        <Label Text="{Binding Loc[SettingsBannerAdLabel]}"
+                               FontSize="12"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- ÖDÜLLÜ REKLAM OVERLAY (KAYDETME ÖDÜLÜ) -->
+        <Grid IsVisible="{Binding IsShowingRewardedAd}"
+              BackgroundColor="#CC0F172A"
+              Padding="28">
+            <Border StrokeShape="RoundRectangle 24"
+                    StrokeThickness="0"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                    Padding="24"
+                    VerticalOptions="Center">
+                <VerticalStackLayout Spacing="14" HorizontalOptions="Center">
+                    <Border StrokeShape="RoundRectangle 10"
+                            StrokeThickness="0"
+                            BackgroundColor="#F59E0B"
+                            HorizontalOptions="Center"
+                            Padding="12,5">
+                        <Label Text="AD • REWARDED"
+                               TextColor="White"
+                               FontSize="11"
+                               FontAttributes="Bold" />
+                    </Border>
+                    <Label Text="{Binding Loc[RewardedAdTitle]}"
+                           FontSize="20"
+                           FontAttributes="Bold"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                    <Label Text="{Binding Loc[RewardedAdSubtitle]}"
+                           FontSize="13"
+                           HorizontalTextAlignment="Center"
+                           TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                    <ActivityIndicator IsRunning="True" Color="#4F46E5" HorizontalOptions="Center" />
+                    <Label Text="{Binding RewardedAdCountdownText}"
+                           FontSize="16"
+                           FontAttributes="Bold"
+                           TextColor="#16A34A"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+        </Grid>
+
+        <!-- İLK AÇILIŞ ADIM 1: TANITIM KARTLARI -->
+        <Grid IsVisible="{Binding ShowOnboardingCards}"
+              BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+              RowDefinitions="Auto,*,Auto"
+              Padding="24,36,24,28"
+              RowSpacing="16">
+
+            <Button Grid.Row="0"
+                    Text="{Binding Loc[Skip]}"
+                    Command="{Binding SkipOnboardingCommand}"
+                    HorizontalOptions="End"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}"
+                    FontAttributes="Bold" />
+
+            <VerticalStackLayout Grid.Row="1" VerticalOptions="Center" Spacing="20">
+                <CarouselView ItemsSource="{Binding OnboardingCards}"
+                              Position="{Binding OnboardingPosition}"
+                              IndicatorView="OnboardingIndicator"
+                              Loop="False"
+                              HeightRequest="450">
+                    <CarouselView.ItemTemplate>
+                        <DataTemplate x:DataType="models:OnboardingCard">
+                            <Border StrokeShape="RoundRectangle 26"
+                                    StrokeThickness="0"
+                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                                    Padding="24"
+                                    Margin="6">
+                                <VerticalStackLayout VerticalOptions="Center" Spacing="14">
+                                    <Border StrokeShape="RoundRectangle 20"
+                                            StrokeThickness="0"
+                                            HorizontalOptions="Center"
+                                            HeightRequest="176"
+                                            WidthRequest="176">
+                                        <Image Source="{Binding ImageSource}"
+                                               Aspect="AspectFill"
+                                               HeightRequest="176"
+                                               WidthRequest="176" />
+                                    </Border>
+
+                                    <Border StrokeShape="RoundRectangle 12"
+                                            StrokeThickness="0"
+                                            BackgroundColor="{Binding AccentColor}"
+                                            HorizontalOptions="Start"
+                                            Padding="12,6">
+                                        <Label Text="{Binding Badge}"
+                                               TextColor="White"
+                                               FontSize="11"
+                                               FontAttributes="Bold" />
+                                    </Border>
+
+                                    <Label Text="{Binding Title}"
+                                           FontSize="22"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+
+                                    <Label Text="{Binding Description}"
+                                           FontSize="14"
+                                           LineHeight="1.35"
+                                           TextColor="{AppThemeBinding Light=#475569, Dark=#CBD5E1}" />
+                                </VerticalStackLayout>
+                            </Border>
+                        </DataTemplate>
+                    </CarouselView.ItemTemplate>
+                </CarouselView>
+
+                <IndicatorView x:Name="OnboardingIndicator"
+                               HorizontalOptions="Center"
+                               IndicatorColor="{AppThemeBinding Light=#CBD5E1, Dark=#475569}"
+                               SelectedIndicatorColor="#4F46E5" />
+            </VerticalStackLayout>
+
+            <Button Grid.Row="2"
+                    Text="{Binding OnboardingPrimaryButtonText}"
+                    Command="{Binding NextOnboardingCommand}"
+                    BackgroundColor="#4F46E5"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="16"
+                    HeightRequest="54" />
+        </Grid>
+
+        <!-- İLK AÇILIŞ ADIM 2: DİL SEÇİMİ -->
+        <Grid IsVisible="{Binding ShowOnboardingLanguage}"
+              BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#0F172A}"
+              RowDefinitions="Auto,*,Auto"
+              Padding="24,42,24,28"
+              RowSpacing="16">
+
+            <VerticalStackLayout Grid.Row="0" Spacing="6">
+                <Label Text="{Binding Loc[ChooseLanguageTitle]}"
+                       FontSize="26"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light=#0F172A, Dark=#F8FAFC}" />
+                <Label Text="{Binding Loc[ChooseLanguageSubtitle]}"
+                       FontSize="14"
+                       TextColor="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" />
+            </VerticalStackLayout>
+
+            <CollectionView Grid.Row="1"
+                            ItemsSource="{Binding SupportedLanguages}"
+                            SelectionMode="Single"
+                            SelectedItem="{Binding SelectedLanguage}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:LanguageOption">
+                        <Border StrokeShape="RoundRectangle 14"
+                                Stroke="{AppThemeBinding Light=#E2E8F0, Dark=#334155}"
+                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E293B}"
+                                Padding="16,14"
+                                Margin="0,5">
+                            <VisualStateManager.VisualStateGroups>
+                                <VisualStateGroup Name="CommonStates">
+                                    <VisualState Name="Normal" />
+                                    <VisualState Name="Selected">
+                                        <VisualState.Setters>
+                                            <Setter Property="BackgroundColor" Value="#4F46E5" />
+                                            <Setter Property="Stroke" Value="#4F46E5" />
+                                        </VisualState.Setters>
+                                    </VisualState>
+                                </VisualStateGroup>
+                            </VisualStateManager.VisualStateGroups>
+                            <Label Text="{Binding DisplayLabel}"
+                                   FontSize="15"
+                                   FontAttributes="Bold" />
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+
+            <Button Grid.Row="2"
+                    Text="{Binding Loc[Start]}"
+                    Command="{Binding FinishLanguageOnboardingCommand}"
+                    BackgroundColor="#16A34A"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="16"
+                    HeightRequest="54" />
+        </Grid>
+
+        <!-- AÇILIŞ YÜKLEME ANİMASYON EKRANI (FORMATLY SPLASH) -->
+        <Grid x:Name="LaunchSplashOverlay"
+              BackgroundColor="#312E81"
+              IsVisible="True">
+            <VerticalStackLayout x:Name="LaunchSplashContent"
+                                 VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="18">
+                <Border StrokeShape="RoundRectangle 28"
+                        StrokeThickness="0"
+                        BackgroundColor="#4F46E5"
+                        WidthRequest="128"
+                        HeightRequest="128"
+                        HorizontalOptions="Center">
+                    <Image Source="formatly_logo.png"
+                           Aspect="AspectFit"
+                           WidthRequest="112"
+                           HeightRequest="112" />
+                </Border>
+                <Label Text="Formatly"
+                       FontSize="32"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalTextAlignment="Center" />
+                <ActivityIndicator IsRunning="True"
+                                   Color="#34D399"
+                                   HeightRequest="34"
+                                   WidthRequest="34"
+                                   HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
+</ContentPage>
